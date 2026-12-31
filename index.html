@@ -2322,5 +2322,93 @@
       })();
     
     </script>
+    <script>
+      /* ══ 官網瀏覽統計（CountAPI，免註冊）══
+         只在公開網域 jackson161281.github.io 計數，預覽／本機／內嵌版不灌水；
+         數字不顯示給客人，失敗一律靜默、不影響瀏覽。
+         讀取方式：GET https://countapi.mileshilliard.com/api/v1/get/xxmotorshop_2026_<事件>
+         事件：pageviews（總瀏覽）、pageviews_YYYYMMDD（每日，Asia/Taipei）、
+               detail_<車輛編號>、line_click、redpacket_click、valuation_submit */
+      (function () {
+        try {
+          if (window.location.hostname !== "jackson161281.github.io") return;
+          if (window.__xxAnalytics) return;
+          var PREFIX = "xxmotorshop_2026_";
+          var BASE = "https://countapi.mileshilliard.com/api/v1/hit/";
+          function hit(event) {
+            try {
+              var key = PREFIX + String(event).replace(/[^A-Za-z0-9_]/g, "");
+              if (!key || key === PREFIX) return;
+              fetch(BASE + encodeURIComponent(key), {
+                method: "GET",
+                credentials: "omit",
+                cache: "no-store",
+                keepalive: true
+              }).catch(function () {});
+            } catch (e) {}
+          }
+          window.__xxAnalytics = { hit: hit };
+          function taipeiYmd() {
+            try {
+              var parts = new Intl.DateTimeFormat("en-CA", {
+                timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit"
+              }).formatToParts(new Date());
+              var y = "", m = "", d = "";
+              parts.forEach(function (p) {
+                if (p.type === "year") y = p.value;
+                else if (p.type === "month") m = p.value;
+                else if (p.type === "day") d = p.value;
+              });
+              if (y && m && d) return y + m + d;
+            } catch (e) {}
+            var now = new Date(Date.now() + 8 * 60 * 60 * 1000);
+            function pad(n) { return (n < 10 ? "0" : "") + n; }
+            return "" + now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate());
+          }
+          /* 總瀏覽＋每日瀏覽 */
+          hit("pageviews");
+          hit("pageviews_" + taipeiYmd());
+          function valuationValid() {
+            try {
+              var brand = document.getElementById("sf-brand");
+              var name = document.getElementById("sf-name");
+              var phone = document.getElementById("sf-phone");
+              if (!brand || !name || !phone) return false;
+              return !!(brand.value.trim() && name.value.trim() &&
+                phone.value.replace(/\D/g, "").length >= 8);
+            } catch (e) { return false; }
+          }
+          /* 事件委派：車卡是動態渲染、LINE 連結會被改寫 href，委派才不會漏綁 */
+          document.addEventListener("click", function (e) {
+            try {
+              var el = e.target;
+              if (!el || typeof el.closest !== "function") return;
+              /* 估價送出（必填通過才算；表單 Enter 會觸發同一顆按鈕） */
+              if (el.closest("#sf-submit")) {
+                if (valuationValid()) hit("valuation_submit");
+                return;
+              }
+              /* 抽紅包入口 */
+              if (el.closest('a[href*="redpacket.html"], .rp-card')) {
+                hit("redpacket_click");
+                return;
+              }
+              /* 車輛詳情（點車卡照片或車名，data-code 為車輛編號） */
+              var card = el.closest("[data-code]");
+              if (card) {
+                var code = card.getAttribute("data-code");
+                if (code) hit("detail_" + code);
+                return;
+              }
+              /* LINE 詢問（估價表單的送出／備用連結不重複算 line_click） */
+              var link = el.closest('a[href*="line.me"]');
+              if (link && link.id !== "sf-submit" && link.id !== "sf-fallback-line") {
+                hit("line_click");
+              }
+            } catch (err) {}
+          }, true);
+        } catch (e) {}
+      })();
+    </script>
   </body>
 </html>
