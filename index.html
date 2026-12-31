@@ -8,14 +8,10 @@
     <link rel="icon" href="data:," />
     <title>社畜車庫｜機車買賣 — 在庫車輛</title>
     <script>
-      /* 車輛先同步上線；抽紅包活動 2027/1/1（台北時間）才顯示。
-         上線前預覽活動版面：網址加 ?activity=preview */
+      /* 抽紅包活動已直接上線（2026/12/31 使用者指示，不等 1/1）：直接顯示活動入口。 */
       (function () {
         try {
-          var preview = /[?&]activity=preview(?:&|$)/.test(location.search);
-          if (preview || Date.now() >= Date.parse("2027-01-01T00:00:00+08:00")) {
-            document.documentElement.classList.add("rp-live");
-          }
+          document.documentElement.classList.add("rp-live");
         } catch (e) {}
       })();
     </script>
