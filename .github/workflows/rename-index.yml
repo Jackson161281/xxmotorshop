@@ -10,10 +10,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Rename uploaded files to index.html and redpacket.html
         run: |
-          mv -f she-chu-che-ku-guan-wang-zhan-shi-ban.html index.html
-          mv -f she-chu-che-ku-chou-hong-bao.html redpacket.html
+          if [ -f she-chu-che-ku-guan-wang-zhan-shi-ban.html ]; then mv -f she-chu-che-ku-guan-wang-zhan-shi-ban.html index.html; fi
+          if [ -f she-chu-che-ku-chou-hong-bao.html ]; then mv -f she-chu-che-ku-chou-hong-bao.html redpacket.html; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Replace index.html and redpacket.html - activity visible, 21 bikes"
+          git commit -m "Replace index.html - activity visible, 21 bikes"
           git push
